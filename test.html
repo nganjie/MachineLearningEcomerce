@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olist Customer Behavior Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --color-primary: 99, 102, 241;
+            --color-secondary: 139, 92, 246;
+            --color-accent: 236, 72, 153;
+            --color-dark: 30, 41, 59;
+            --color-light: 248, 250, 252;
+        }
+        
+        .bg-primary { background-color: rgb(var(--color-primary)); }
+        .bg-primary\/10 { background-color: rgba(var(--color-primary), 0.1); }
+        .bg-primary\/90 { background-color: rgba(var(--color-primary), 0.9); }
+        .text-primary { color: rgb(var(--color-primary)); }
+        .border-primary { border-color: rgb(var(--color-primary)); }
+        .ring-primary { --tw-ring-color: rgb(var(--color-primary)); }
+        
+        .bg-secondary { background-color: rgb(var(--color-secondary)); }
+        .bg-secondary\/10 { background-color: rgba(var(--color-secondary), 0.1); }
+        .bg-secondary\/90 { background-color: rgba(var(--color-secondary), 0.9); }
+        .text-secondary { color: rgb(var(--color-secondary)); }
+        
+        .bg-accent { background-color: rgb(var(--color-accent)); }
+        .bg-accent\/10 { background-color: rgba(var(--color-accent), 0.1); }
+        .text-accent { color: rgb(var(--color-accent)); }
+        .border-accent { border-color: rgb(var(--color-accent)); }
+        
+        .bg-dark { background-color: rgb(var(--color-dark)); }
+        .text-dark { color: rgb(var(--color-dark)); }
+        
+        .bg-light { background-color: rgb(var(--color-light)); }
+        
+        .hover\:bg-primary:hover { background-color: rgb(var(--color-primary)); }
+        .hover\:bg-primary\/90:hover { background-color: rgba(var(--color-primary), 0.9); }
+        .hover\:bg-secondary\/90:hover { background-color: rgba(var(--color-secondary), 0.9); }
+    </style>
+</head>
+<body class="bg-light">
+    
+    <!-- Sidebar -->
+    <aside class="fixed left-0 top-0 h-screen w-64 bg-dark text-white shadow-xl z-50 transition-transform duration-300">
+        <div class="px-6 py-8">
+            <h1 class="text-2xl font-bold text-white flex items-center gap-2">
+                <i class="fas fa-chart-line"></i>
+                Olist Analytics
+            </h1>
+        </div>
+        
+        <nav class="mt-6">
+            <a href="#dashboard" class="flex items-center gap-3 px-6 py-3 bg-primary border-r-4 border-accent transition-colors duration-200 cursor-pointer">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#customers" class="flex items-center gap-3 px-6 py-3 hover:bg-white/10 transition-colors duration-200 cursor-pointer">
+                <i class="fas fa-users"></i>
+                <span>Clients</span>
+            </a>
+            <a href="#analytics" class="flex items-center gap-3 px-6 py-3 hover:bg-white/10 transition-colors duration-200 cursor-pointer">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analyses</span>
+            </a>
+            <a href="#predictions" class="flex items-center gap-3 px-6 py-3 hover:bg-white/10 transition-colors duration-200 cursor-pointer">
+                <i class="fas fa-brain"></i>
+                <span>Prédictions</span>
+            </a>
+            <a href="#segments" class="flex items-center gap-3 px-6 py-3 hover:bg-white/10 transition-colors duration-200 cursor-pointer">
+                <i class="fas fa-layer-group"></i>
+                <span>Segmentation</span>
+            </a>
+            <a href="#reports" class="flex items-center gap-3 px-6 py-3 hover:bg-white/10 transition-colors duration-200 cursor-pointer">
+                <i class="fas fa-file-alt"></i>
+                <span>Rapports</span>
+            </a>
+            <a href="#settings" class="flex items-center gap-3 px-6 py-3 hover:bg-white/10 transition-colors duration-200 cursor-pointer">
+                <i class="fas fa-cog"></i>
+                <span>Paramètres</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-64 min-h-screen bg-light p-6">
+        
+        <!-- Top Bar -->
+        <div class="bg-white rounded-lg shadow-md p-4 mb-6 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <input type="text" placeholder="Rechercher..." class="w-80 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 ring-primary focus:border-transparent">
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="relative">
+                    <i class="fas fa-bell text-xl text-gray-600"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">3</span>
+                </button>
+                <div class="flex items-center gap-3">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=6366f1&color=fff" alt="User" class="w-10 h-10 rounded-full">
+                    <div>
+                        <p class="font-semibold text-sm">Admin User</p>
+                        <p class="text-xs text-gray-500">Administrateur</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Total Clients</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">99,441</p>
+                    <p class="text-green-600 text-sm mt-2">
+                        <i class="fas fa-arrow-up"></i> +12.5% ce mois
+                    </p>
+                </div>
+                <div class="w-12 h-12 rounded-full flex items-center justify-center text-xl bg-primary/10 text-primary">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Revenus Total</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">R$ 15.8M</p>
+                    <p class="text-green-600 text-sm mt-2">
+                        <i class="fas fa-arrow-up"></i> +8.3% ce mois
+                    </p>
+                </div>
+                <div class="w-12 h-12 rounded-full flex items-center justify-center text-xl bg-green-100 text-green-600">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Commandes</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">112,650</p>
+                    <p class="text-green-600 text-sm mt-2">
+                        <i class="fas fa-arrow-up"></i> +15.2% ce mois
+                    </p>
+                </div>
+                <div class="w-12 h-12 rounded-full flex items-center justify-center text-xl bg-secondary/10 text-secondary">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Taux de Rétention</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">68.4%</p>
+                    <p class="text-red-600 text-sm mt-2">
+                        <i class="fas fa-arrow-down"></i> -2.1% ce mois
+                    </p>
+                </div>
+                <div class="w-12 h-12 rounded-full flex items-center justify-center text-xl bg-accent/10 text-accent">
+                    <i class="fas fa-heart"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 h-96">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Évolution des Ventes</h3>
+                <canvas id="salesChart"></canvas>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 h-96">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Catégories de Produits</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 h-96">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Segmentation Clients</h3>
+                <canvas id="segmentChart"></canvas>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 h-96">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Distribution Géographique</h3>
+                <canvas id="geoChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Prediction Section -->
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Module de Prédiction</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Type de Prédiction</label>
+                    <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 ring-primary focus:border-transparent cursor-pointer">
+                        <option>Churn Client</option>
+                        <option>Valeur Vie Client (CLV)</option>
+                        <option>Prochaine Catégorie d'Achat</option>
+                        <option>Probabilité de Réachat</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Sélectionner Client(s)</label>
+                    <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 ring-primary focus:border-transparent cursor-pointer">
+                        <option>Client Individuel</option>
+                        <option>Segment de Clients</option>
+                        <option>Tous les Clients</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ID Client / Segment</label>
+                    <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 ring-primary focus:border-transparent" placeholder="Entrer ID ou sélectionner Segment">
+                </div>
+            </div>
+            
+            <div class="flex gap-3">
+                <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors duration-200 font-medium">
+                    <i class="fas fa-magic mr-2"></i>
+                    Générer Prédiction
+                </button>
+                <button class="border-2 border-primary text-primary px-4 py-2 rounded-lg hover:bg-primary hover:text-white transition-all duration-200 font-medium">
+                    <i class="fas fa-download mr-2"></i>
+                    Exporter Résultats
+                </button>
+            </div>
+            
+            <!-- Prediction Results -->
+            <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <h4 class="font-semibold text-blue-900 mb-3">Résultats de Prédiction</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-lg">
+                        <p class="text-sm text-gray-600">Probabilité de Churn</p>
+                        <p class="text-2xl font-bold text-red-600 mt-2">23.5%</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg">
+                        <p class="text-sm text-gray-600">CLV Prédit (12 mois)</p>
+                        <p class="text-2xl font-bold text-green-600 mt-2">R$ 2,450</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg">
+                        <p class="text-sm text-gray-600">Confiance du Modèle</p>
+                        <p class="text-2xl font-bold text-blue-600 mt-2">87.3%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customers Table -->
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 overflow-x-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800">Liste des Clients</h2>
+                <div class="flex gap-3">
+                    <button class="border-2 border-primary text-primary px-4 py-2 rounded-lg hover:bg-primary hover:text-white transition-all duration-200 font-medium">
+                        <i class="fas fa-filter mr-2"></i>
+                        Filtrer
+                    </button>
+                    <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors duration-200 font-medium">
+                        <i class="fas fa-plus mr-2"></i>
+                        Nouveau Client
+                    </button>
+                </div>
+            </div>
+            
+            <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b-2 border-gray-200">
+                    <tr>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase tracking-wider">ID Client</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase tracking-wider">Nom</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase tracking-wider">Ville</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase tracking-wider">État</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase tracking-wider">Commandes</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase tracking-wider">Valeur Totale</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase tracking-wider">Segment</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase tracking-wider">Statut</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150">
+                        <td class="px-6 py-4 text-sm text-gray-800 font-mono text-xs">#CU001245</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-medium">Maria Silva</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">São Paulo</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">SP</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">12</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">R$ 3,450.00</td>
+                        <td class="px-6 py-4 text-sm text-gray-800"><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">VIP</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-800"><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Actif</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">
+                            <button class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-800 mr-3">
+                                <i class="fas fa-chart-line"></i>
+                            </button>
+                            <button class="text-purple-600 hover:text-purple-800">
+                                <i class="fas fa-brain"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150">
+                        <td class="px-6 py-4 text-sm text-gray-800 font-mono text-xs">#CU001246</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-medium">João Santos</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Rio de Janeiro</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">RJ</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">8</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">R$ 2,120.00</td>
+                        <td class="px-6 py-4 text-sm text-gray-800"><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Régulier</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-800"><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Actif</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">
+                            <button class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-800 mr-3">
+                                <i class="fas fa-chart-line"></i>
+                            </button>
+                            <button class="text-purple-600 hover:text-purple-800">
+                                <i class="fas fa-brain"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150">
+                        <td class="px-6 py-4 text-sm text-gray-800 font-mono text-xs">#CU001247</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-medium">Ana Costa</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Brasília</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">DF</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">3</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">R$ 890.00</td>
+                        <td class="px-6 py-4 text-sm text-gray-800"><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">Nouveau</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-800"><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Actif</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">
+                            <button class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-800 mr-3">
+                                <i class="fas fa-chart-line"></i>
+                            </button>
+                            <button class="text-purple-600 hover:text-purple-800">
+                                <i class="fas fa-brain"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150">
+                        <td class="px-6 py-4 text-sm text-gray-800 font-mono text-xs">#CU001248</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-medium">Pedro Oliveira</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Belo Horizonte</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">MG</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">15</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">R$ 5,230.00</td>
+                        <td class="px-6 py-4 text-sm text-gray-800"><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">VIP</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-800"><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Actif</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">
+                            <button class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-800 mr-3">
+                                <i class="fas fa-chart-line"></i>
+                            </button>
+                            <button class="text-purple-600 hover:text-purple-800">
+                                <i class="fas fa-brain"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150">
+                        <td class="px-6 py-4 text-sm text-gray-800 font-mono text-xs">#CU001249</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-medium">Lucia Ferreira</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">Curitiba</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">PR</td>
+                        <td class="px-6 py-4 text-sm text-gray-800">1</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">R$ 150.00</td>
+                        <td class="px-6 py-4 text-sm text-gray-800"><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">Nouveau</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-800"><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">Inactif</span></td>
+                        <td class="px-6 py-4 text-sm text-gray-800">
+                            <button class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-800 mr-3">
+                                <i class="fas fa-chart-line"></i>
+                            </button>
+                            <button class="text-purple-600 hover:text-purple-800">
+                                <i class="fas fa-brain"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <!-- Pagination -->
+            <div class="flex items-center justify-between mt-6">
+                <p class="text-sm text-gray-600">Affichage 1-5 sur 99,441 clients</p>
+                <div class="flex gap-2">
+                    <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">Précédent</button>
+                    <button class="px-3 py-1 bg-primary text-white rounded">1</button>
+                    <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">2</button>
+                    <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">3</button>
+                    <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">...</button>
+                    <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">Suivant</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JavaScript for Charts -->
+    <script>
+        // Sales Chart
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
+                datasets: [{
+                    label: 'Ventes 2024',
+                    data: [65000, 72000, 68000, 85000, 92000, 98000, 105000, 112000, 108000, 125000, 130000, 145000],
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                }
+            }
+        });
+
+        // Category Chart
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Électronique', 'Mode', 'Maison', 'Beauté', 'Sports', 'Livres'],
+                datasets: [{
+                    data: [30, 25, 20, 12, 8, 5],
+                    backgroundColor: [
+                        '#6366f1',
+                        '#8b5cf6',
+                        '#ec4899',
+                        '#f59e0b',
+                        '#10b981',
+                        '#3b82f6'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+
+        // Segment Chart
+        const segmentCtx = document.getElementById('segmentChart').getContext('2d');
+        new Chart(segmentCtx, {
+            type: 'bar',
+            data: {
+                labels: ['VIP', 'Réguliers', 'Nouveaux', 'À Risque', 'Inactifs'],
+                datasets: [{
+                    label: 'Nombre de Clients',
+                    data: [12500, 45000, 28000, 8500, 5441],
+                    backgroundColor: [
+                        '#10b981',
+                        '#6366f1',
+                        '#f59e0b',
+                        '#ef4444',
+                        '#6b7280'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Geographic Chart
+        const geoCtx = document.getElementById('geoChart').getContext('2d');
+        new Chart(geoCtx, {
+            type: 'bar',
+            data: {
+                labels: ['SP', 'RJ', 'MG', 'RS', 'PR', 'SC', 'BA', 'DF'],
+                datasets: [{
+                    label: 'Clients par État',
+                    data: [41000, 15000, 11000, 8000, 7000, 5000, 4500, 3500],
+                    backgroundColor: '#8b5cf6'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

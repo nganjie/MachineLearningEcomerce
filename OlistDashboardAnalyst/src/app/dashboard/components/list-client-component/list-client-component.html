@@ -1,0 +1,70 @@
+<!-- TABLE CLIENTS -->
+    <div class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition overflow-x-auto">
+
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-bold text-gray-800">Liste des Clients</h2>
+
+            <div class="flex gap-3">
+                <button class="border-2 border-blue-600 text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-600 hover:text-white transition">
+                    <i class="fas fa-filter mr-2"></i> Filtrer
+                </button>
+
+                <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-plus mr-2"></i> Nouveau Client
+                </button>
+            </div>
+        </div>
+
+        <table class="w-full text-left">
+            <thead class="bg-gray-50 border-b-2 border-gray-200">
+                <tr>
+                    <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase">ID Client</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase">Code</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase">Ville</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase">État</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase">Segment</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase">recency</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase">frequency</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-gray-700 uppercase">monetary</th>
+                    
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <!-- Exemple Client -->
+                
+                    @if(clients$|async; as clients){
+                        @for (item of clients; track $index) {
+                            <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+                               <td class="px-6 py-4 text-xs font-mono text-gray-800">{{item.customer_id|slice:0:10}}</td>
+                    <td class="px-6 py-4 font-medium text-gray-800">{{item.customer_zip_code_prefix}}</td>
+                    <td class="px-6 py-4 text-gray-800">{{item.customer_city}}</td>
+                    <td class="px-6 py-4 text-gray-800">{{item.customer_state}}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold " [ngClass]="{'bg-green-100 text-green-800':item.Cluster==3,'bg-red-100 text-red-800':item.Cluster==1,'bg-yellow-100 text-yellow-800':item.Cluster==2}">{{item.Segment}}</span>
+                    </td>
+                    <td class="px-6 py-4 text-gray-800">{{item.Recency}}</td>
+                    <td class="px-6 py-4 font-semibold text-gray-800">{{item.Frequency}}</td>
+                    <td class="px-6 py-4 font-semibold text-gray-800">{{item.Monetary}}</td>
+                    
+                    </tr>
+                        }
+                     
+                    }
+                    
+                
+
+            </tbody>
+        </table>
+        <div class="col-sm-6">
+            <mat-paginator #paginator 
+                                   [length]="totaElement" 
+                                   (page)="pageChange($event)"
+                                   [pageSize]="itemsPerPage"
+                                   [pageSizeOptions]="pageArray"
+                                   [showFirstLastButtons]="true"
+                                   aria-label="Select page">
+                      </mat-paginator>
+                    </div>
+    </div>

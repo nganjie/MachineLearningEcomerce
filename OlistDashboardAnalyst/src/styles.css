@@ -1,0 +1,43 @@
+
+@import "tailwindcss";
+        :root {
+            --color-primary: 99, 102, 241;
+            --color-secondary: 139, 92, 246;
+            --color-accent: 236, 72, 153;
+            --color-dark: 30, 41, 59;
+            --color-light: 248, 250, 252;
+        }
+        
+        .bg-primary { background-color: rgb(var(--color-primary)); }
+        .bg-primary\/10 { background-color: rgba(var(--color-primary), 0.1); }
+        .bg-primary\/90 { background-color: rgba(var(--color-primary), 0.9); }
+        .text-primary { color: rgb(var(--color-primary)); }
+        .border-primary { border-color: rgb(var(--color-primary)); }
+        .ring-primary { --tw-ring-color: rgb(var(--color-primary)); }
+        
+        .bg-secondary { background-color: rgb(var(--color-secondary)); }
+        .bg-secondary\/10 { background-color: rgba(var(--color-secondary), 0.1); }
+        .bg-secondary\/90 { background-color: rgba(var(--color-secondary), 0.9); }
+        .text-secondary { color: rgb(var(--color-secondary)); }
+        
+        .bg-accent { background-color: rgb(var(--color-accent)); }
+        .bg-accent\/10 { background-color: rgba(var(--color-accent), 0.1); }
+        .text-accent { color: rgb(var(--color-accent)); }
+        .border-accent { border-color: rgb(var(--color-accent)); }
+        
+        .bg-dark { background-color: rgb(var(--color-dark)); }
+        .text-dark { color: rgb(var(--color-dark)); }
+        
+        .bg-light { background-color: rgb(var(--color-light)); }
+        
+        .hover\:bg-primary:hover { background-color: rgb(var(--color-primary)); }
+        .hover\:bg-primary\/90:hover { background-color: rgba(var(--color-primary), 0.9); }
+        .hover\:bg-secondary\/90:hover { background-color: rgba(var(--color-secondary), 0.9); }
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+  .active {
+    background-color: rgb(var(--color-primary));
+    color: white;
+    border-right-width: 4px;
+    border-color: rgb(var(--color-accent));
+  }
